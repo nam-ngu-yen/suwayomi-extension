@@ -15,7 +15,6 @@ import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
 import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.FetchMangaAndChaptersMutation
 import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.GetCategoriesQuery
-import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.GetChapterIdQuery
 import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.GetMangaAndChaptersDataQuery
 import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.GetPagesMutation
 import eu.kanade.tachiyomi.extension.all.tachidesk.apollo.SearchMangaQuery
@@ -292,22 +291,8 @@ class Tachidesk(
     // ------------- Page List -------------
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val chapterId = chapter.memo.getIntOrNull("id") ?: run {
-            val mangaId = chapter.url.substringBefore(' ', "").toInt()
-            val chapterSourceOrder = chapter.url.substringAfter(' ', "").toInt()
-
-            val response = apolloClient
-                .query(
-                    GetChapterIdQuery(mangaId, chapterSourceOrder),
-                )
-                .execute()
-
-            response.dataAssertNoErrors
-                .chapters
-                .nodes
-                .single()
-                .id
-        }
+        val chapterId = chapter.memo.getIntOrNull("id")
+            ?: chapter.url.substringAfter(' ', "").toInt()
 
         val pages = apolloClient
             .mutation(
@@ -824,7 +809,7 @@ class Tachidesk(
     }
 
     private fun ChapterFragment.toSChapter() = SChapter(
-        url = "$mangaId $sourceOrder",
+        url = "$mangaId $id",
         name = name,
         chapterNumber = chapterNumber.toString().toFloat(),
         scanlator = scanlator,
