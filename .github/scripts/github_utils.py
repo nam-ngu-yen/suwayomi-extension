@@ -1,7 +1,8 @@
+import os
 import subprocess
 import time
 
-REPO_NAME = "Suwayomi/tachiyomi-extension"
+REPO_NAME = os.environ["GITHUB_REPOSITORY"]
 RETRY_ATTEMPTS = 4
 RETRY_BASE_DELAY = 60
 
