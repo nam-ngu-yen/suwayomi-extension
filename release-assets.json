@@ -1,0 +1,12 @@
+{
+  "eu.kanade.tachiyomi.extension.all.tachidesk": {
+    "apk": {
+      "name": "tachiyomi-all.tachidesk-v1.6.34.apk",
+      "sha256": "4e83fcf830eb3f56cd01e5282771dc0cd70f14fe06efa08d02543b8fa09a5a1b"
+    },
+    "jar": {
+      "name": "tachiyomi-all.tachidesk-v1.6.34.jar",
+      "sha256": "2f5ea8bb1cfc651287560907a6f06dcdf8e1be8b5e383a76b10959045fb6ec17"
+    }
+  }
+}
