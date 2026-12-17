@@ -3,6 +3,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -18,7 +19,7 @@ ARTIFACTS_DIR = Path.home() / "apk-artifacts"
 # The checked-out `repo` branch we publish into (the working directory).
 REPO_DIR = Path.cwd()
 
-ICON_BASE_URL = "https://cdn.jsdelivr.net/gh/suwayomi/tachiyomi-extension@main"
+ICON_BASE_URL = f"https://cdn.jsdelivr.net/gh/{REPO_NAME}@main"
 RELEASE_BASE_URL = f"https://github.com/{REPO_NAME}/releases/download"
 ASSET_LIMIT = 495  # Actual limit is 1000 but we upload 2 items per extension.
 UPLOAD_CHUNK_SIZE = 80
@@ -200,9 +201,10 @@ final_extensions.sort(key=lambda ext: ext.packageName)
 index = index_pb2.Index(
     name="Suwayomi",
     badgeLabel="Suwayomi",
-    signingKey="263228f0827ca0b66e8aad8eba50d71c0f13927fe6912520f8a05f19667283bc",
+    signingKey=os.environ.get("SIGNING_KEY_FINGERPRINT")
+    or "5cc8796688d798c6f6a84eb2c92043ef5389764d3b076c4117f19ee6429a9adf",
     contact=index_pb2.Contact(
-        website="https://github.com/Suwayomi/tachiyomi-extension/issues",
+        website=f"https://github.com/{REPO_NAME}/issues",
         discord="https://discord.gg/DDZdqZWaHA",
     ),
     extensionList=index_pb2.ExtensionList(extensions=final_extensions),
@@ -264,7 +266,7 @@ def create_release(tag: str):
         "--title",
         f"Repository Update {tag}",
         "--notes",
-        f"Automated update from suwayomi/tachiyomi-extension@{current_sha}",
+        f"Automated update from {REPO_NAME}@{current_sha}",
     )
 
 

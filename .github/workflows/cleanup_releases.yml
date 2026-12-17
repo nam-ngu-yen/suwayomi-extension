@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 concurrency:
   group: release-cleanup
@@ -15,7 +16,6 @@ concurrency:
 jobs:
   cleanup:
     name: Remove unreferenced release assets
-    if: github.repository == 'suwayomi/tachiyomi-extension'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -26,5 +26,5 @@ jobs:
 
       - name: Clean up releases
         env:
-          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          GH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
         run: python -u .github/scripts/cleanup-releases.py

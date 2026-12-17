@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   lock:
+    if: github.repository == 'suwayomi/tachiyomi-extension'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

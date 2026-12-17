@@ -70,6 +70,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
+          cache-provider: basic
           cache-read-only: ${{ matrix.chunk.number > 1 }}
 
       - name: Prepare signing key
@@ -91,7 +92,6 @@ jobs:
 
       - name: Upload APKs (${{ matrix.chunk.number }})
         uses: actions/upload-artifact@v7
-        if: "github.repository == 'suwayomi/tachiyomi-extension'"
         with:
           name: "individual-apks-${{ matrix.chunk.number }}"
           path: |
@@ -110,13 +110,14 @@ jobs:
     # Run whenever there's anything to publish, new/changed builds OR only deletions
     if: >-
       always() &&
-      github.repository == 'suwayomi/tachiyomi-extension' &&
       needs.prepare.result == 'success' &&
       needs.build.result != 'failure' &&
       needs.build.result != 'cancelled' &&
       needs.prepare.outputs.delete != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: write
     steps:
       - name: Download APK artifacts
         if: needs.build.result == 'success'
@@ -127,14 +128,14 @@ jobs:
       - name: Checkout main branch
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           path: main
           persist-credentials: false
 
       - name: Checkout repo branch
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.BOT_PAT }}
+          token: ${{ secrets.BOT_PAT || github.token }}
           ref: repo
           path: repo
           persist-credentials: true
@@ -142,20 +143,21 @@ jobs:
       - name: Publish and deploy repo
         env:
           DELETE: ${{ needs.prepare.outputs.delete }}
-          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          GH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
+          SIGNING_KEY_FINGERPRINT: ${{ vars.SIGNING_KEY_FINGERPRINT }}
         run: |
           cd repo
           python -m pip install --user --upgrade protobuf
           python -u ../main/.github/scripts/publish-repo.py "$DELETE" "$GITHUB_SHA"
-          git config --global user.email "81182076+suwayomi-bot@users.noreply.github.com"
-          git config --global user.name "suwayomi-bot"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
           git status
           if [ -n "$(git status --porcelain)" ]; then
             git add .
             git commit -m "Update extensions repo"
             git push
-            curl https://purge.jsdelivr.net/gh/suwayomi/tachiyomi-extension@repo/index.json
-            curl https://purge.jsdelivr.net/gh/suwayomi/tachiyomi-extension@repo/index.pb
+            curl https://purge.jsdelivr.net/gh/${{ github.repository }}@repo/index.json
+            curl https://purge.jsdelivr.net/gh/${{ github.repository }}@repo/index.pb
           else
             echo "No changes to commit"
           fi
